@@ -40,6 +40,11 @@
       <symbol id="art-cnn2d" viewBox="0 0 320 124"><g stroke="currentColor" stroke-width=".7" opacity=".3"><path d="M50 22h100v80H50zm20 0v80m20-80v80m20-80v80m20-80v80M50 42h100M50 62h100M50 82h100" fill="none"/><path d="M209 37h60v60h-60zm20 0v60m20-60v60m-40-40h60m-60 20h60" fill="none"/></g><rect x="70" y="22" width="60" height="60" fill="currentColor" opacity=".12"/><rect x="70" y="22" width="60" height="60" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><rect x="90" y="42" width="20" height="20" opacity=".65"/><rect x="70" y="42" width="20" height="20" opacity=".2"/><rect x="90" y="22" width="20" height="20" opacity=".3"/><rect x="110" y="42" width="20" height="20" opacity=".35"/><rect x="209" y="37" width="20" height="20" opacity=".65"/><rect x="229" y="37" width="20" height="20" opacity=".25"/><rect x="249" y="57" width="20" height="20" opacity=".4"/><rect x="229" y="77" width="20" height="20" opacity=".35"/></g><path d="M163 62h29" stroke="currentColor" stroke-width="1.5" opacity=".6"/></symbol>
       <symbol id="art-stmem" viewBox="0 0 320 124"><rect x="35" y="24" width="250" height="14" rx="3" fill="currentColor" opacity=".2"/><g stroke="currentColor" fill="none" opacity=".35"><path d="M65 39v16m63-16v16m64-16v16m63-16v16"/></g><g fill="currentColor"><path d="M40 56h10v29H40zm14 0h10v29H54zm14 0h10v29H68zm14 0h10v29H82z" opacity=".35"/><path d="M103 56h10v29h-10zm14 0h10v29h-10zm14 0h10v29h-10zm14 0h10v29h-10z" opacity=".5"/><path d="M166 56h10v29h-10zm14 0h10v29h-10zm14 0h10v29h-10zm14 0h10v29h-10z" opacity=".65"/><path d="M229 56h10v29h-10zm14 0h10v29h-10zm14 0h10v29h-10zm14 0h10v29h-10z" opacity=".8"/><rect x="43" y="95" width="47" height="7" rx="3" opacity=".4"/><rect x="106" y="95" width="47" height="7" rx="3" opacity=".55"/><rect x="169" y="95" width="47" height="7" rx="3" opacity=".7"/><rect x="232" y="95" width="47" height="7" rx="3" opacity=".85"/></g></symbol>
       <symbol id="art-lora" viewBox="0 0 320 124"><rect x="48" y="30" width="64" height="64" rx="5" fill="currentColor" opacity=".12"/><path d="M64 30v64m16-64v64m16-64v64M48 46h64M48 62h64M48 78h64" stroke="currentColor" opacity=".24"/><path d="M134 62h18m-9-9v18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="176" y="30" width="22" height="64" rx="3" fill="currentColor" opacity=".75"/><rect x="211" y="51" width="64" height="22" rx="3" fill="currentColor" opacity=".4"/><path d="M187 30v64M176 46h22m-22 16h22m-22 16h22m13-16h64m-48-11v22m16-22v22m16-22v22" stroke="#fff" opacity=".5"/></symbol>
+      <symbol id="art-training" viewBox="0 0 320 124">
+        <g fill="currentColor" opacity=".1"><rect x="29" y="32" width="50" height="42" rx="7"/><rect x="99" y="32" width="50" height="42" rx="7"/><rect x="169" y="32" width="50" height="42" rx="7"/><rect x="239" y="32" width="50" height="42" rx="7"/></g>
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M79 53h17m-5-4 5 4-5 4M149 53h17m-5-4 5 4-5 4M219 53h17m-5-4 5 4-5 4M264 76v20H54V78m-4 5 4-5 4 5"/></g>
+        <g fill="currentColor" text-anchor="middle" font-family="system-ui,sans-serif" font-size="21" font-weight="600"><text x="54" y="60">w</text><text x="124" y="60">ŷ</text><text x="194" y="60">L</text><text x="264" y="60">∇</text></g>
+      </symbol>
     </defs>
   </svg>
 
@@ -68,7 +73,7 @@
           <a class="button primary" href="./lecture_slides.pdf" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#icon-file"/></svg>강의 슬라이드 열기<span class="sr-only"> (PDF, 새 탭)</span></a>
           <a class="button" href="#notebooks"><svg aria-hidden="true"><use href="#icon-code"/></svg>Colab 실습 시작하기</a>
         </div>
-        <p class="hero-meta"><span><strong>1</strong> 강의 PDF</span><span><strong>4</strong> 실습 노트북</span><span><strong>7</strong> 인터랙티브 연습</span></p>
+        <p class="hero-meta"><span><strong>1</strong> 강의 PDF</span><span><strong>4</strong> 실습 노트북</span><span><strong>8</strong> 인터랙티브 연습</span></p>
       </div>
       <aside class="roadmap" aria-label="수업의 흐름">
         <p class="roadmap-title">수업의 흐름</p>
@@ -128,7 +133,7 @@
           <button class="filter" type="button" data-filter="all" aria-pressed="true" aria-controls="resource-grid">전체</button>
           <button class="filter" type="button" data-filter="signal" aria-pressed="false" aria-controls="resource-grid">신호처리</button>
           <button class="filter" type="button" data-filter="ml" aria-pressed="false" aria-controls="resource-grid">머신러닝</button>
-          <button class="filter" type="button" data-filter="cnn" aria-pressed="false" aria-controls="resource-grid">CNN·증강</button>
+          <button class="filter" type="button" data-filter="cnn" aria-pressed="false" aria-controls="resource-grid">딥러닝·증강</button>
           <button class="filter" type="button" data-filter="pretrained" aria-pressed="false" aria-controls="resource-grid">사전학습</button>
         </div>
         <div class="search-box" role="search">
@@ -137,7 +142,7 @@
           <input id="resource-search" type="search" placeholder="주제 찾기 · CNN, STFT, LoRA" autocomplete="off" aria-controls="resource-grid">
         </div>
       </div>
-      <p id="result-count" class="result-line" role="status" aria-live="polite" aria-atomic="true">전체 7개 자료</p>
+      <p id="result-count" class="result-line" role="status" aria-live="polite" aria-atomic="true">전체 8개 자료</p>
       <noscript><p class="no-script">모든 자료를 아래에서 열 수 있습니다. 검색과 주제 필터는 JavaScript를 켜면 사용할 수 있습니다.</p></noscript>
       <div id="resource-grid" class="resource-grid">
         <article class="resource" data-category="signal" data-search="stft spectrogram 스펙트로그램 창 window 주파수 시간 fft 신호처리">
@@ -150,6 +155,12 @@
           <a href="./p2_metrics.html">
             <div class="resource-visual"><svg viewBox="0 0 320 124" aria-hidden="true"><use href="#art-metrics"/></svg></div>
             <div class="resource-body"><p class="resource-label">실습 02 · 모델 평가</p><h3>분류 지표와 임계값</h3><p class="resource-description">임계값을 움직이며 혼동행렬, ROC와 정밀도·재현율의 관계를 확인합니다.</p><div class="resource-foot"><strong>연습 열기</strong><span>ROC · AP · F1</span></div></div>
+          </a>
+        </article>
+        <article class="resource" data-category="cnn" data-search="딥러닝 학습 과정 훈련 training 순전파 forward 손실 loss 역전파 backward backpropagation 기울기 gradient 경사하강법 optimizer 옵티마이저 최적화 가중치 weights 갱신 학습률 learning rate 수렴 진동 발산 cnn sgd">
+          <a href="./training-process-classroom.html">
+            <div class="resource-visual"><svg viewBox="0 0 320 124" aria-hidden="true"><use href="#art-training"/></svg></div>
+            <div class="resource-body"><p class="resource-label">실습 03 · 딥러닝 기초</p><h3>딥러닝 학습 과정</h3><p class="resource-description">순전파, 손실 계산, 역전파, 가중치 갱신을 따라가고 학습률에 따른 수렴과 발산을 비교합니다.</p><div class="resource-foot"><strong>연습 열기</strong><span>손실 · 기울기 · 학습률</span></div></div>
           </a>
         </article>
         <article class="resource" data-category="cnn" data-search="crop 크롭 자르기 원형 circular shift 이동 라벨 정답 증강 augmentation ecg cnn">

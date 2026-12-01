@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="순전파, 손실 계산, 역전파, 가중치 갱신을 단계별로 이해하고 학습률에 따른 수렴과 발산을 실험하는 수업용 페이지.">
+<title>딥러닝 학습 과정 · 예측에서 가중치 갱신까지</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans KR","Malgun Gothic",sans-serif;font-synthesis:none;color:#192a3d;background:#f5f7fa;--ink:#192a3d;--muted:#596b80;--line:#dbe3ec;--paper:#fff;--wash:#f0f4f8;--blue:#285db5;--teal:#087c77;--orange:#b56616;--purple:#8050ac;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:break-word}button,input,select{font:inherit}button{cursor:pointer;color:inherit}button:disabled{cursor:default;opacity:.5}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #1665cc;outline-offset:3px}[hidden]{display:none!important}main{max-width:1440px;margin:auto;padding:22px 26px 36px}header{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}.eyebrow{font-size:12px;font-weight:750;letter-spacing:1.6px;color:var(--muted);margin-bottom:6px}h1{font-size:clamp(26px,2.7vw,34px);line-height:1.3;letter-spacing:-1px;margin:0 0 8px}h2,h3,p{margin:0}h2{font-size:18px;line-height:1.5}h3{font-size:16px}.intro{font-size:16px;color:var(--muted);line-height:1.75}.header-note{font-size:14px;color:var(--muted);text-align:right;line-height:1.75;white-space:nowrap}.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:17px 0 13px;margin-bottom:18px}.tab{border:1px solid var(--line);border-radius:7px;background:var(--paper);padding:10px 18px;font-size:15px;font-weight:650;min-height:44px}.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}.workbench{display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px;align-items:start}.sidebar{position:sticky;top:14px;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}.sidebar h2{margin-bottom:11px}.main-panel{min-width:0}.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:17px 19px;margin-bottom:14px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 15px;flex-wrap:wrap;margin-bottom:9px}.meta,.caption,.hint{font-size:14px;color:var(--muted);line-height:1.7}.caption{margin-top:9px}.hint{margin-top:9px}.live{display:flex;align-items:center;gap:7px 18px;flex-wrap:wrap;background:#eaf0f8;border-radius:7px;padding:10px 14px;margin-bottom:13px;font-size:15px}.live .extra{margin-left:auto;font-size:14px;color:var(--muted)}.live strong{font-variant-numeric:tabular-nums}.step-list{display:grid;gap:8px}.step-button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:11px 12px;background:var(--paper);border:1px solid var(--line);border-radius:7px;min-height:62px}.step-button:hover{background:var(--wash)}.step-button[aria-pressed="true"]{background:#edf3fc;border-color:var(--blue);box-shadow:inset 3px 0 var(--blue)}.step-button .number{width:27px;height:27px;display:grid;place-items:center;background:var(--wash);border-radius:50%;font-size:14px;font-weight:750;flex:none}.step-button[aria-pressed="true"] .number{background:var(--blue);color:#fff}.step-button strong{display:block;font-size:15px}.step-button small{display:block;color:var(--muted);font-size:13px;line-height:1.5}.btn{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:9px 12px;min-height:42px;font-size:14px;font-weight:600}.btn:hover{background:var(--wash)}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.primary:hover{background:#214e98}.btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.actions .btn{flex:1}.separator{height:1px;background:var(--line);margin:16px 0}.control-note{font-size:14px;line-height:1.75;background:var(--wash);border-radius:6px;padding:11px;margin-top:13px}.control-note strong{color:var(--ink)}.mini-facts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 0}.mini-facts div{background:var(--wash);border-radius:6px;padding:8px 10px;font-size:14px}.mini-facts b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.diagram-scroll{overflow-x:auto;border-radius:7px}.flow-svg{display:block;width:100%;min-width:640px;height:auto;max-height:560px}.flow-svg text{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans KR",sans-serif;fill:var(--ink)}.node rect{fill:#fff;stroke:#ccd7e2;stroke-width:1.8;transition:fill .2s,stroke .2s}.node .node-title{font-size:18px;font-weight:650}.node .node-sub{font-size:15px;fill:var(--muted)}.node .node-value{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}.node.fixed rect{fill:#f4f6f8}.node.active rect{fill:#edf3fc;stroke:var(--blue);stroke-width:3}.node.gradient.active rect{fill:#f6effd;stroke:var(--purple)}.node.optimizer.active rect,.node.weights.active rect{fill:#edf7f4;stroke:var(--teal)}.flow-edge{fill:none;stroke:#a2afbf;stroke-width:2.2;marker-end:url(#arrow-muted)}.flow-edge.active{stroke:var(--blue);stroke-width:3.2;marker-end:url(#arrow-blue)}.flow-edge.backward.active{stroke:var(--purple);marker-end:url(#arrow-purple)}.flow-edge.update.active{stroke:var(--teal);marker-end:url(#arrow-teal)}.flow-svg .edge-label{font-size:15px;fill:var(--muted)}.mobile-hint{display:none}.phase-detail{padding:16px 18px;border-radius:8px;background:#f0f5fc;border-left:4px solid var(--blue);margin-top:10px}.phase-detail h3{margin-bottom:6px}.phase-detail p{font-size:16px;line-height:1.8}.phase-detail .formula{margin:8px 0 4px;color:var(--blue)}.formula{font-family:"Cambria Math","Times New Roman",serif;font-size:23px;line-height:1.75;overflow-wrap:anywhere}.formula.small{font-size:20px}.formula sub,.formula sup{font-size:70%}.note-strip{background:#edf7f4;border-radius:7px;padding:11px 14px;margin-top:11px;font-size:15px;color:#195d55}.two-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two-cols>.panel{margin-bottom:14px}.code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:15px;line-height:1.9;padding:12px 0;background:#f4f6f9;border-radius:7px;overflow-x:auto;counter-reset:code}.code-line{display:block;white-space:pre;padding:3px 15px;border-left:3px solid transparent}.code-line.active{background:#e6eefb;border-left-color:var(--blue);color:#173e7d;font-weight:650}.code-line::before{counter-increment:code;content:counter(code);display:inline-block;width:21px;color:#8692a2;font-weight:400;user-select:none}.code .comment{color:#758398;font-weight:400}.concept-list{padding-left:21px;margin:11px 0 0}.concept-list li{margin:8px 0;font-size:15px;line-height:1.75}.concept-list strong{color:var(--ink)}details{background:var(--paper);border:1px solid var(--line);border-radius:9px;margin-bottom:12px;padding:0 17px}summary{font-size:15px;font-weight:650;cursor:pointer;padding:13px 0}details .details-body{padding:2px 0 16px;font-size:15px;line-height:1.8}details p+p{margin-top:10px}details ul,details ol{padding-left:22px;margin:10px 0}details li{margin:5px 0}details code{background:var(--wash);padding:2px 5px;border-radius:4px;font-size:.95em}a{color:var(--blue);text-underline-offset:3px}.field-title{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;font-weight:650;margin:14px 0 4px}.value{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--blue)}.range{width:100%;height:27px;margin:0;accent-color:var(--blue)}.range-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:-1px}.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.presets .btn{font-size:13px;padding:7px 5px;min-height:40px}.reset{display:block;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;color:var(--muted);font-size:14px;margin-top:12px;padding:4px 0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.stat{padding:12px 14px;background:var(--paper);border:1px solid var(--line);border-radius:9px;min-width:0}.stat .label{display:block;font-size:14px;color:var(--muted)}.stat strong{display:block;font-size:24px;line-height:1.4;margin-top:5px;letter-spacing:-.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.stat .unit{font-size:13px;color:var(--muted);line-height:1.4}.stat.blue{border-top:3px solid var(--blue)}.stat.teal{border-top:3px solid var(--teal)}.stat.orange{border-top:3px solid var(--orange)}.stat.purple{border-top:3px solid var(--purple)}.update-box{display:grid;grid-template-columns:1fr auto;align-items:center;gap:15px}.update-box .formula{font-size:22px}.change-sign{display:inline-block;background:#f0eafa;color:#68408c;padding:6px 10px;border-radius:7px;font-size:14px;font-weight:600}.regime{font-size:14px;line-height:1.7;padding:11px 14px;border:1px solid #cce1d9;background:#edf7f4;border-radius:7px;margin-bottom:13px}.regime strong{display:block;font-size:15px;margin-bottom:3px}.regime.warn{background:#fff4e8;border-color:#efd8be}.regime.neutral{background:var(--wash);border-color:var(--line)}.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}.chart-svg{display:block;width:100%;height:auto}.chart-legend{display:flex;flex-wrap:wrap;gap:6px 15px;font-size:13px;color:var(--muted);margin-top:3px}.legend-item{display:inline-flex;align-items:center;gap:6px}.swatch{width:10px;height:10px;border-radius:50%;background:var(--blue);display:inline-block}.swatch.hollow{background:#fff;border:2px solid var(--orange)}.swatch.optimum{border-radius:0;background:var(--teal);width:13px;height:2px}.check{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.6;margin-top:7px}.check input{width:16px;height:16px;accent-color:var(--blue)}.run-status{min-height:27px;font-size:14px;color:var(--muted);margin-top:8px}.run-status.warn{color:#924b0e}.table-wrap{overflow:auto}.history{width:100%;border-collapse:collapse;font-size:14px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.history th,.history td{padding:8px 10px;border-bottom:1px solid var(--line)}.history th{background:var(--wash);font-weight:600}.history th:first-child,.history td:first-child{text-align:left}.history tr.current td{background:#edf3fc;font-weight:650}.lesson-questions{background:#f1f5fa;border-radius:7px;padding:11px 14px;font-size:15px;margin-top:10px}.footer{display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:15px;margin-top:23px;color:var(--muted);font-size:13px}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.skip{position:absolute;left:15px;top:-80px;background:#fff;padding:10px;z-index:99}.skip:focus{top:8px}
+@media(max-width:1100px){.charts,.two-cols{grid-template-columns:1fr}.header-note{display:none}.stats{grid-template-columns:1fr 1fr}.flow-svg{max-height:none}.workbench{gap:17px;grid-template-columns:260px minmax(0,1fr)}}
+@media(max-width:850px){main{padding:18px 16px 26px}.workbench{grid-template-columns:1fr;gap:15px}.sidebar{position:static}.step-list{grid-template-columns:1fr 1fr}.step-button{min-height:66px}.sidebar .mini-facts{grid-template-columns:repeat(4,1fr)}.mobile-hint{display:block}.tab{padding:10px 13px}.panel{padding:15px}.live .extra{margin-left:0}.charts{grid-template-columns:1fr 1fr}.two-cols{grid-template-columns:1fr}.field-title{margin-top:12px}.update-box{grid-template-columns:1fr}.presets{grid-template-columns:repeat(3,1fr)}.flow-svg{min-width:640px}}
+@media(max-width:600px){.charts{grid-template-columns:1fr}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tab{font-size:14px;padding:9px 6px}.step-button{padding:10px 9px;gap:7px}.step-button strong{font-size:14px}.step-button small{font-size:12px}.step-button .number{width:24px;height:24px}.sidebar .mini-facts{grid-template-columns:1fr 1fr}.stats{gap:8px}.stat{padding:11px}.stat strong{font-size:23px}.formula{font-size:21px}.presets{grid-template-columns:1fr 1fr}.code{font-size:14px}.header-note{display:none}.control-note{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media print{body{background:#fff}.sidebar,.tabs,.actions,.run-status,.skip{display:none}.workbench{display:block}.panel{break-inside:avoid}.flow-svg{min-width:0}.charts{grid-template-columns:1fr 1fr}main{max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<a href="#tab-flow" class="skip">실습으로 이동</a>
+<main>
+  <header>
+    <div><div class="eyebrow">BIOSIGNAL CLASSROOM · TRAINING</div><h1>딥러닝 모형은 어떻게 학습할까요?</h1><p class="intro">예측과 정답을 비교하고, 기울기를 계산한 뒤 가중치를 갱신하는 과정을 따라갑니다.</p></div>
+    <div class="header-note">순전파 · 손실 · 역전파 · 갱신<br>한 번의 계산에서 반복 학습까지</div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="학습 과정 실습">
+    <button id="tab-flow" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-flow" tabindex="0">① 학습 루프 따라가기</button>
+    <button id="tab-lab" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-lab" tabindex="-1">② 숫자로 가중치 갱신</button>
+  </div>
+
+  <section id="panel-flow" role="tabpanel" aria-labelledby="tab-flow">
+    <div class="workbench">
+      <aside class="sidebar" aria-label="학습 과정 조작">
+        <h2>학습 단계</h2>
+        <div class="step-list">
+          <button class="step-button" data-phase="1" type="button" aria-pressed="true"><span class="number">1</span><span><strong>예측하기</strong><small>Forward · 순전파</small></span></button>
+          <button class="step-button" data-phase="2" type="button" aria-pressed="false"><span class="number">2</span><span><strong>손실 계산하기</strong><small>Loss · 정답과 비교</small></span></button>
+          <button class="step-button" data-phase="3" type="button" aria-pressed="false"><span class="number">3</span><span><strong>기울기 구하기</strong><small>Backward · 역전파</small></span></button>
+          <button class="step-button" data-phase="4" type="button" aria-pressed="false"><span class="number">4</span><span><strong>가중치 갱신하기</strong><small>Optimizer · 경사하강</small></span></button>
+        </div>
+        <div class="actions"><button class="btn primary" id="next-phase" type="button">다음 단계</button><button class="btn" id="play-explanation" type="button" aria-pressed="false">자동 설명</button></div>
+        <button class="reset" id="reset-explanation" type="button">처음 단계로</button>
+        <div class="separator"></div>
+        <h3>한 번의 갱신 예시</h3>
+        <p class="hint">손계산을 위해 <strong>ŷ = wx</strong>인 회귀 모델을 사용합니다.</p>
+        <div class="mini-facts"><div>입력 x<b>2</b></div><div>정답 y<b>4</b></div><div>시작 가중치 w<b>0.5</b></div><div>학습률 η<b>0.1</b></div></div>
+        <div class="control-note">이 탭은 <strong>같은 한 번의 갱신</strong>을 설명합니다. 여러 번 학습하거나 값을 바꾸려면 두 번째 탭으로 이동하세요.</div>
+      </aside>
+
+      <div class="main-panel">
+        <div class="live"><strong id="phase-indicator">1 / 4 · 순전파</strong><span class="extra">입력·정답은 고정 · 학습으로 바꾸는 것은 가중치</span></div>
+        <div class="panel">
+          <div class="panel-head"><h2>예측에서 가중치 갱신까지</h2><span class="meta">슬라이드의 흐름에 역전파 단계를 더했습니다.</span></div>
+          <div class="diagram-scroll" tabindex="0" role="region" aria-label="학습 순환도. 작은 화면에서는 좌우로 스크롤할 수 있습니다.">
+            <svg class="flow-svg" viewBox="0 0 860 555" role="img" aria-labelledby="flow-title flow-description">
+              <title id="flow-title">입력과 가중치로 예측한 뒤 손실, 기울기, 가중치 갱신으로 이어지는 학습 순환도</title>
+              <desc id="flow-description">손실은 예측과 정답을 비교합니다. 역전파는 각 가중치의 기울기를 계산하고, 옵티마이저는 그 기울기와 학습률로 가중치를 바꿉니다.</desc>
+              <defs>
+                <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#a2afbf"/></marker>
+                <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#285db5"/></marker>
+                <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#8050ac"/></marker>
+                <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#087c77"/></marker>
+              </defs>
+              <path class="flow-edge" data-flow="1" d="M445 84V130"/>
+              <path class="flow-edge" data-flow="1" d="M250 166H340"/>
+              <path class="flow-edge" data-flow="1" d="M445 202V250"/>
+              <path class="flow-edge" data-flow="2" d="M445 316L547 357"/>
+              <path class="flow-edge" data-flow="2" d="M717 316L644 357"/>
+              <path class="flow-edge" data-flow="2" d="M595 418V460"/>
+              <path class="flow-edge backward" data-flow="3" d="M500 493H444"/>
+              <path class="flow-edge update" data-flow="4" d="M245 493H196"/>
+              <path class="flow-edge update" data-flow="4" d="M115 450V245Q115 232 128 232H148Q160 232 160 220V202"/>
+              <text x="145" y="338" class="edge-label">Weight update</text><text x="145" y="361" class="edge-label">가중치 갱신</text>
+              <g class="node fixed"><rect x="370" y="22" width="150" height="62" rx="9"/><text x="445" y="47" text-anchor="middle" class="node-title">Input X</text><text x="445" y="70" text-anchor="middle" class="node-sub">입력 x = 2</text></g>
+              <g class="node weights" data-node="1 4"><rect x="70" y="130" width="180" height="72" rx="9"/><text x="160" y="157" text-anchor="middle" class="node-title">Weights θ</text><text id="flow-weight" x="160" y="184" text-anchor="middle" class="node-value">w = 0.5</text></g>
+              <g class="node" data-node="1"><rect x="340" y="130" width="210" height="72" rx="9"/><text x="445" y="157" text-anchor="middle" class="node-title">Model f<tspan baseline-shift="sub" font-size="12">θ</tspan>(X)</text><text x="445" y="184" text-anchor="middle" class="node-sub">예시 모델: ŷ = wx</text></g>
+              <g class="node" data-node="1"><rect x="340" y="250" width="210" height="66" rx="10"/><text x="445" y="275" text-anchor="middle" class="node-title">Predictions Ŷ</text><text id="flow-pred" x="445" y="302" text-anchor="middle" class="node-value">ŷ = 1</text></g>
+              <g class="node fixed"><rect x="630" y="250" width="175" height="66" rx="10"/><text x="717.5" y="275" text-anchor="middle" class="node-title">True targets Y</text><text x="717.5" y="302" text-anchor="middle" class="node-value">y = 4</text></g>
+              <g class="node" data-node="2"><rect x="500" y="357" width="190" height="61" rx="29"/><text x="595" y="381" text-anchor="middle" class="node-title">Loss function</text><text x="595" y="404" text-anchor="middle" class="node-sub">L = ½(ŷ − y)²</text></g>
+              <g class="node" data-node="2"><rect x="500" y="460" width="190" height="66" rx="10"/><text x="595" y="486" text-anchor="middle" class="node-title">Loss score</text><text id="flow-loss" x="595" y="513" text-anchor="middle" class="node-value">계산 전</text></g>
+              <g class="node gradient" data-node="3"><rect x="245" y="450" width="199" height="86" rx="10"/><text x="344.5" y="475" text-anchor="middle" class="node-title">Backward</text><text x="344.5" y="497" text-anchor="middle" class="node-sub">역전파 · 기울기 계산</text><text id="flow-gradient" x="344.5" y="521" text-anchor="middle" class="node-value">계산 전</text></g>
+              <g class="node optimizer" data-node="4"><rect x="35" y="450" width="161" height="86" rx="34"/><text x="115.5" y="480" text-anchor="middle" class="node-title">Optimizer</text><text x="115.5" y="506" text-anchor="middle" class="node-sub">w ← w − ηg</text></g>
+            </svg>
+          </div>
+          <p class="caption mobile-hint">순환도는 좌우로 움직여 볼 수 있습니다.</p>
+          <div class="phase-detail" id="phase-detail" aria-live="polite" aria-atomic="true"><h3 id="phase-title"></h3><p id="phase-copy"></p><div id="phase-formula" class="formula"></div><p id="phase-example"></p></div>
+          <div class="note-strip" id="phase-footnote"></div>
+        </div>
+
+        <div class="two-cols">
+          <div class="panel"><div class="panel-head"><h2>PyTorch 코드에서는</h2><span class="meta">선택한 단계의 줄을 강조합니다.</span></div>
+            <div class="code" aria-label="한 번의 학습을 나타내는 PyTorch 코드"><code><span class="code-line">optimizer.zero_grad()</span><span class="code-line" data-code="1">pred = model(x)</span><span class="code-line" data-code="2">loss = loss_fn(pred, y)</span><span class="code-line" data-code="3">loss.backward()</span><span class="code-line" data-code="4">optimizer.step()</span></code></div>
+            <p class="caption">기본 학습 루프에서는 이전 gradient를 먼저 비웁니다. <code>backward()</code>는 기울기 계산, <code>step()</code>은 가중치 갱신입니다.</p>
+          </div>
+          <div class="panel"><h2>서로 다른 세 가지</h2><ul class="concept-list"><li><strong>Loss:</strong> 지금의 예측이 정답과 얼마나 다른지 나타내는 값입니다.</li><li><strong>Gradient:</strong> 가중치를 조금 바꾸면 손실이 어떻게 달라지는지 나타내는 기울기입니다.</li><li><strong>Learning rate:</strong> 기울기를 이용해 얼마만큼 이동할지 조절하는 설정값입니다.</li></ul></div>
+        </div>
+        <details><summary>슬라이드의 수식과 연결하기</summary><div class="details-body">
+          <p class="formula">C(θ) = ∑<sub>i=1</sub><sup>n</sup> L(f<sub>θ</sub>(x<sub>i</sub>), y<sub>i</sub>)</p>
+          <p>슬라이드의 C(θ)는 여러 표본에서 계산한 손실의 합입니다. 주어진 데이터에서 이 값이 작아지도록 <strong>파라미터 θ</strong>를 찾습니다. 실제 학습 코드에서는 미니배치 손실의 평균을 쓰기도 합니다.</p>
+          <p class="formula">θ<sup>(t+1)</sup> = θ<sup>(t)</sup> − η ∇<sub>θ</sub>C(θ<sup>(t)</sup>)</p>
+          <p>t는 갱신 횟수, η는 학습률입니다. 오른쪽 계산으로 얻는 것은 <strong>다음 가중치 θ<sup>(t+1)</sup></strong>입니다. 한 번 갱신한 결과를 곧바로 최적값 θ*라고 부르지는 않습니다. 학습이 끝난 추정값은 θ̂로 나타낼 수 있습니다.</p>
+          <p>여기의 숫자 예시는 계산을 쉽게 보이기 위한 <strong>단일 가중치 회귀 모델</strong>입니다. 제곱오차의 절반 L = ½(ŷ − y)²을 사용합니다. 실제 분류 신경망은 여러 층의 많은 가중치·편향과 분류에 맞는 손실함수를 사용하지만, 학습 순서는 같습니다.</p>
+        </div></details>
+        <details><summary>깊은 신경망에서도 같은 원리인가요?</summary><div class="details-body">
+          <p>네. 여러 층을 거쳐 예측을 만든 뒤, <strong>연쇄법칙</strong>으로 각 학습 파라미터의 기울기를 계산합니다. 단일 가중치 예제에서는 그 계산이 다음처럼 짧아집니다.</p>
+          <p class="formula">∂L/∂w = (∂L/∂ŷ) · (∂ŷ/∂w) = (ŷ − y)x</p>
+          <p>손실값 하나가 모든 가중치에 똑같이 더해지는 것이 아닙니다. 가중치마다 기울기가 다를 수 있습니다. 입력 x와 정답 y는 이번 학습 문제에서 주어진 데이터이며, 이 예제에서 optimizer가 갱신하는 값은 w입니다.</p>
+          <p>새 입력을 예측할 때는 학습된 가중치로 <strong>순전파</strong>합니다. 예측 자체에 정답 y가 필요한 것은 아닙니다.</p>
+        </div></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" hidden>
+    <div class="workbench">
+      <aside class="sidebar" aria-label="가중치 실험 설정">
+        <h2>숫자를 바꿔 보세요</h2>
+        <p class="hint">두 번째 탭은 독립된 반복 학습 실험입니다. 설정을 바꾸면 기록을 초기화합니다.</p>
+        <label class="field-title" for="input-x">입력 x <output class="value" id="value-x" for="input-x">2</output></label><input class="range" type="range" id="input-x" min="-3" max="3" step="0.5" value="2"><div class="range-scale"><span>−3</span><span>0</span><span>3</span></div>
+        <label class="field-title" for="input-y">정답 y <output class="value" id="value-y" for="input-y">4</output></label><input class="range" type="range" id="input-y" min="-6" max="6" step="0.5" value="4"><div class="range-scale"><span>−6</span><span>0</span><span>6</span></div>
+        <label class="field-title" for="input-w0">시작 가중치 w₀ <output class="value" id="value-w0" for="input-w0">0.5</output></label><input class="range" type="range" id="input-w0" min="-3" max="3" step="0.25" value="0.5"><div class="range-scale"><span>−3</span><span>0</span><span>3</span></div>
+        <label class="field-title" for="input-eta">학습률 η <output class="value" id="value-eta" for="input-eta">0.10</output></label><input class="range" type="range" id="input-eta" min="0" max="1" step="0.01" value="0.1"><div class="range-scale"><span>0</span><span>0.5</span><span>1</span></div>
+        <div class="separator"></div>
+        <h3>수업 예시</h3><p class="hint">아래 버튼은 x=2, y=4, w₀=0.5로 맞춥니다.</p>
+        <div class="presets"><button class="btn" data-preset="0.02" type="button" aria-pressed="false">천천히 · 0.02</button><button class="btn" data-preset="0.1" type="button" aria-pressed="true">기본 · 0.10</button><button class="btn" data-preset="0.25" type="button" aria-pressed="false">한 번에 · 0.25</button><button class="btn" data-preset="0.4" type="button" aria-pressed="false">진동 수렴 · 0.40</button><button class="btn" data-preset="0.5" type="button" aria-pressed="false">같은 폭 왕복 · 0.50</button><button class="btn" data-preset="0.6" type="button" aria-pressed="false">발산 · 0.60</button></div>
+        <button class="reset" id="reset-all" type="button">모든 설정을 기본값으로</button>
+        <div class="control-note"><strong>바꾸는 값은 w</strong><br>설정한 x와 y는 반복 학습 동안 고정됩니다. η는 사용자가 정하는 학습률입니다.</div>
+      </aside>
+
+      <div class="main-panel">
+        <div class="live"><strong>갱신 횟수 t = <span id="iteration">0</span></strong><span class="extra">모델 ŷ = wx · 손실 L = ½(ŷ − y)²</span></div>
+        <div class="panel"><div class="panel-head"><h2>가중치를 반복해서 갱신하기</h2><span class="meta">한 번 갱신할 때 네 단계를 모두 계산합니다.</span></div>
+          <div class="actions" style="margin-top:7px"><button class="btn primary" id="step-once" type="button">1회 갱신</button><button class="btn" id="run-twenty" type="button">20회 학습</button><button class="btn" id="play-training" type="button" aria-pressed="false">자동 학습</button><button class="btn" id="reset-training" type="button">학습 기록 초기화</button></div>
+          <p class="run-status" id="run-status" role="status" aria-live="polite">가중치를 한 번 갱신해 보세요.</p>
+        </div>
+        <div class="stats" aria-label="현재 가중치에서 다시 계산한 값">
+          <div class="stat blue"><span class="label">현재 가중치 w</span><strong id="current-w">0.5</strong><span class="unit">학습으로 바뀌는 값</span></div>
+          <div class="stat teal"><span class="label">현재 예측 ŷ</span><strong id="current-pred">1</strong><span class="unit">w × x</span></div>
+          <div class="stat orange"><span class="label">현재 손실 L</span><strong id="current-loss">4.5</strong><span class="unit">½(ŷ − y)²</span></div>
+          <div class="stat purple"><span class="label">현재 기울기 g</span><strong id="current-grad">−6</strong><span class="unit">(ŷ − y) × x</span></div>
+        </div>
+        <div class="regime" id="regime"><div class="meta">초기 설정에서의 학습 양상</div><strong id="regime-title"></strong><span id="regime-detail"></span></div>
+        <div class="panel"><div class="panel-head"><h2>다음 한 번의 갱신</h2><span class="meta">아직 적용하지 않은 계산입니다.</span></div><div class="update-box"><div class="formula" id="next-calculation"></div><span class="change-sign" id="update-direction"></span></div><p class="caption" id="next-loss"></p><p class="caption" id="last-update"></p></div>
+        <div class="charts">
+          <div class="panel"><div class="panel-head"><h2>가중치를 어디로 움직일까요?</h2><span class="meta">손실 곡선 L(w)</span></div><svg id="weight-chart" class="chart-svg" viewBox="0 0 480 285" role="img" aria-label="가중치에 따른 손실 곡선과 현재 및 다음 가중치"></svg><div class="chart-legend"><span class="legend-item"><span class="swatch"></span>현재</span><span class="legend-item"><span class="swatch hollow"></span>다음 갱신 예정</span><span class="legend-item"><span class="swatch optimum"></span>이 예제의 최적점</span></div><p class="caption">가로축: 가중치 w · 세로축: 손실 L. 축 범위는 표시할 값에 맞춰 바뀝니다.</p></div>
+          <div class="panel"><div class="panel-head"><h2>학습하면서 손실이 줄어들까요?</h2><span class="meta">초기값부터 기록</span></div><svg id="loss-chart" class="chart-svg" viewBox="0 0 480 285" role="img" aria-label="가중치 갱신 횟수에 따른 손실"></svg><label class="check"><input type="checkbox" id="log-loss">큰 변화 비교하기: log(1 + L) 세로축</label><p class="caption">t=0은 초기 손실입니다. 이후 점은 가중치를 갱신한 뒤 다시 계산한 손실입니다.</p></div>
+        </div>
+        <details><summary>실제 계산 기록 펼치기</summary><div class="details-body"><p class="caption">초기 상태와 최근 6회 갱신을 표시합니다. 각 행의 예측·손실·기울기는 그 행의 w에서 계산한 값입니다. 화면의 수치는 반올림하며, 이 표는 위 카드보다 더 많은 소수 자릿수를 보여 줍니다.</p><div class="table-wrap"><table class="history"><thead><tr><th scope="col">갱신 t</th><th scope="col">w</th><th scope="col">ŷ</th><th scope="col">L</th><th scope="col">g</th></tr></thead><tbody id="history-body"></tbody></table></div></div></details>
+        <details><summary>왜 어떤 학습률에서는 진동하거나 발산할까요?</summary><div class="details-body">
+          <p>x ≠ 0일 때 이 예제의 최적 가중치는 w* = y/x입니다. 다음 가중치가 최적점에서 얼마나 떨어져 있는지 정리하면:</p><p class="formula">w<sub>t+1</sub> − w* = (1 − ηx²)(w<sub>t</sub> − w*)</p>
+          <p>따라서 <strong>0 &lt; ηx² &lt; 2</strong>이면 최적점으로 수렴합니다. ηx²이 1보다 크고 2보다 작으면 최적점 양쪽을 오가면서 수렴합니다. ηx²=2이면 같은 폭으로 왕복하고, 2보다 크면 오차가 커집니다. 처음부터 최적점에 있으면 움직이지 않습니다.</p>
+          <p>이 기준은 <strong>이 페이지의 단일 가중치·제곱오차 예제</strong>에 대한 결과입니다. 깊은 신경망에서 모든 학습률의 동작을 같은 수치 기준으로 판단할 수는 없습니다.</p>
+          <p>x=0이면 예측은 항상 0이고 gradient도 0입니다. 이때는 w를 바꾸어도 주어진 정답과의 차이를 줄일 수 없습니다.</p>
+        </div></details>
+        <details><summary>이 실험을 그대로 계산하는 PyTorch 예시</summary><div class="details-body"><pre class="code" style="padding:14px;white-space:pre;overflow:auto"><code>import torch
+
+x = torch.tensor(2.0)
+y = torch.tensor(4.0)
+w = torch.nn.Parameter(torch.tensor(0.5))
+optimizer = torch.optim.SGD([w], lr=0.1)
+
+for t in range(20):
+    optimizer.zero_grad()
+    pred = w * x
+    loss = 0.5 * (pred - y).square()
+    loss.backward()
+    optimizer.step()
+
+    # 갱신한 w로 예측과 손실을 다시 계산
+    with torch.no_grad():
+        new_pred = w * x
+        new_loss = 0.5 * (new_pred - y).square()
+    print(t + 1, w.item(), new_pred.item(), new_loss.item())</code></pre><p>브라우저 실험과 같은 식입니다. 여기의 한 번은 <strong>optimizer의 가중치 갱신 1회</strong>를 뜻합니다. 일반적인 데이터 학습에서 epoch는 전체 학습 데이터를 한 번 통과하는 단위입니다.</p></div></details>
+        <details><summary>수업에서 함께 생각해 보기</summary><div class="details-body"><ol><li>손실값 4.5만 알면 w를 늘려야 할지 줄여야 할지 알 수 있을까요?</li><li>η=0.10과 η=0.40에서 손실 감소는 같아 보이는데, 가중치의 이동 경로는 왜 다를까요?</li><li>입력 x를 2에서 3으로 바꾸면, 같은 학습률의 결과도 같을까요?</li><li>학습 손실이 작다는 사실만으로 새 데이터의 성능까지 보장할 수 있을까요?</li></ol><div class="lesson-questions"><strong>확인할 개념</strong><br>손실과 기울기 구분 · 학습률과 입력 크기 · 최적화와 일반화 구분</div></div></details>
+      </div>
+    </div>
+  </section>
+  <details style="margin-top:18px"><summary>자료와 계산 범위</summary><div class="details-body"><p>딥러닝의 학습 순환을 단일 가중치 모델로 설명합니다. 숫자 실험은 합성된 단일 표본 (x, y)에 대해 1개 가중치를 실제로 갱신합니다. 계산과 그래프는 모두 브라우저 안에서 동작합니다.</p><p>설명 참고: <a href="https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html" target="_blank" rel="noopener noreferrer">PyTorch · Automatic Differentiation</a> · <a href="https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html" target="_blank" rel="noopener noreferrer">PyTorch · Optimizing Model Parameters</a></p></div></details>
+  <footer class="footer"><span>Bio Signal Class · 딥러닝 학습 과정</span><span>손계산용 회귀 예제 · 실제 신경망의 학습 순서와 연결</span></footer>
+  <noscript><div class="panel">이 페이지의 단계 전환과 수치 실험에는 JavaScript가 필요합니다.</div></noscript>
+</main>
+<script>
+/*
+ * A one-weight regression example, not a deep-network implementation.
+ * Prediction: y_hat = w*x. Loss: L(w) = 0.5*(w*x-y)^2.
+ * The convergence classifications below apply only to this quadratic example.
+ */
+const TrainingMath = (() => {
+  'use strict';
+
+  const ROUNDING_TOLERANCE = 64 * Number.EPSILON;
+
+  function requireFiniteInputs(x, y, w, eta) {
+    if (![x, y, w, eta].every(Number.isFinite)) {
+      throw new TypeError('x, y, w, eta는 유한한 숫자여야 합니다.');
+    }
+  }
+
+  function evaluate(x, y, w, eta) {
+    requireFiniteInputs(x, y, w, eta);
+    const prediction = w * x;
+    const error = prediction - y;
+    const loss = 0.5 * error * error;
+    const gradient = error * x;
+    const rawDelta = eta === 0 ? 0 : -eta * gradient;
+    const delta = rawDelta === 0 ? 0 : rawDelta;
+    const nextWeight = w + delta;
+    const nextError = nextWeight * x - y;
+    // This is a new forward evaluation after the update.
+    const nextLoss = 0.5 * nextError * nextError;
+    return { prediction, error, loss, gradient, delta, nextWeight, nextLoss };
+  }
+
+  function regime(x, y, w, eta) {
+    requireFiniteInputs(x, y, w, eta);
+    const prediction = w * x;
+    const error = prediction - y;
+    const stepScale = eta * x * x;
+    const q = 1 - stepScale;
+    const optimal = x === 0 ? null : y / x;
+    const criticalRate = x === 0 ? null : 2 / (x * x);
+    const result = (key, title, detail) => ({
+      key, title, detail, q, optimal, criticalRate
+    });
+
+    // The finite check prevents overflowing arithmetic from looking stationary.
+    const errorTolerance = ROUNDING_TOLERANCE * Math.max(1, Math.abs(y), Math.abs(prediction));
+    const isStationary = Number.isFinite(error) && Number.isFinite(errorTolerance)
+      && Math.abs(error) <= errorTolerance;
+
+    if (isStationary) {
+      return result(
+        'stationary',
+        '최적점에 도달한 상태',
+        '이 단일 가중치 예제에서는 예측 오차가 수치오차 범위 안입니다. Gradient가 0에 가까운 도달 상태로 표시합니다.'
+      );
+    }
+
+    if (x === 0) {
+      return result(
+        'zero_input',
+        '입력이 0이면 가중치로 예측을 바꿀 수 없어요',
+        '이 예제에서는 x=0이면 예측은 항상 0이고 gradient도 0입니다. 가중치를 바꿔도 손실 y²/2는 줄어들지 않습니다.'
+      );
+    }
+
+    if (eta === 0) {
+      return result(
+        'eta0',
+        '학습률이 0이라 갱신하지 않아요',
+        '이 예제에서는 gradient가 있어도 학습률이 0이면 이동량이 0입니다. 현재 가중치와 손실이 유지됩니다.'
+      );
+    }
+
+    const boundaryTolerance = ROUNDING_TOLERANCE * Math.max(1, Math.abs(stepScale));
+    if (Number.isFinite(stepScale) && Math.abs(stepScale - 1) <= boundaryTolerance) {
+      return result(
+        'one_step',
+        '한 번의 갱신으로 최적점에 도달해요',
+        '이 단일 가중치 제곱손실 예제에서는 ηx²=1이면 한 번에 w*=y/x로 이동합니다. 일반적인 딥러닝의 성질은 아닙니다.'
+      );
+    }
+
+    if (Number.isFinite(stepScale) && Math.abs(stepScale - 2) <= boundaryTolerance) {
+      return result(
+        'constant_oscillation',
+        '같은 크기로 왕복하며 손실이 유지돼요',
+        '이 단일 가중치 제곱손실 예제에서는 ηx²=2이면 최적점 양쪽을 같은 거리로 왕복합니다. 손실은 줄어들지 않습니다.'
+      );
+    }
+
+    if (eta > 0 && stepScale >= 0 && stepScale < 1) {
+      return result(
+        'monotone',
+        '한쪽에서 최적점으로 가까워져요',
+        '이 단일 가중치 제곱손실 예제에서는 0<ηx²<1이면 최적점을 넘지 않고 접근합니다. 갱신할수록 손실이 작아집니다.'
+      );
+    }
+
+    if (stepScale > 1 && stepScale < 2) {
+      return result(
+        'oscillating_convergence',
+        '최적점 양쪽을 오가며 수렴해요',
+        '이 단일 가중치 제곱손실 예제에서는 1<ηx²<2이면 최적점을 넘지만 이동 폭이 점점 작아집니다. 진동해도 손실은 줄어듭니다.'
+      );
+    }
+
+    return result(
+      'divergence',
+      eta < 0 ? '손실을 키우는 방향으로 이동해요' : '최적점에서 점점 멀어져요',
+      eta < 0
+        ? '이 예제에서 음의 학습률은 gradient를 따르는 방향으로 이동시킵니다. 최적점에 있지 않다면 오차와 손실이 커집니다.'
+        : '이 단일 가중치 제곱손실 예제에서는 ηx²>2이면 최적점 양쪽을 오가며 오차가 커집니다. 최적점에 있지 않다면 학습이 발산합니다.'
+    );
+  }
+
+  return Object.freeze({ evaluate, regime });
+})();
+
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const format = (value, digits = 3) => {
+    if (!Number.isFinite(value)) return '표시 범위 밖';
+    if (value === 0) return '0';
+    const magnitude = Math.abs(value);
+    if (magnitude >= 10000 || magnitude < 0.001) return value.toExponential(2).replace('e+', 'e');
+    return value.toFixed(digits).replace(/\.?0+$/, '');
+  };
+  const signed = value => value > 0 ? '+' + format(value) : format(value);
+  const text = (id, value) => { $(id).textContent = value; };
+  const safe = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const phases = [
+    null,
+    {
+      label: '순전파', title: '1. 현재 가중치로 예측합니다.',
+      copy: '입력 X를 현재 가중치 θ가 들어 있는 모델에 넣어 예측 Ŷ를 만듭니다. 이 단계에서는 가중치를 바꾸지 않습니다.',
+      formula: 'ŷ = wx = 0.5 × 2 = 1',
+      example: '입력 2에 현재 가중치 0.5를 곱하면 예측은 1입니다. 정답 4는 다음 단계에서 비교합니다.',
+      note: '정답 y는 예측을 만드는 입력으로 넣지 않습니다. 예측과 정답을 비교할 때 사용합니다.'
+    },
+    {
+      label: '손실 계산', title: '2. 예측과 정답의 차이를 손실로 계산합니다.',
+      copy: 'Loss function은 예측과 정답을 받아, 현재 예측이 얼마나 다른지 하나의 손실값으로 요약합니다.',
+      formula: 'L = ½(ŷ − y)² = ½(1 − 4)² = 4.5',
+      example: '이 예제는 제곱오차의 절반을 사용합니다. 정답과 가까울수록 손실이 작아지고, 같으면 0이 됩니다.',
+      note: '손실 4.5라는 숫자만으로는 w를 어느 방향으로 바꿀지 알 수 없습니다. 기울기를 계산해야 합니다.'
+    },
+    {
+      label: '역전파', title: '3. 각 가중치의 기울기를 구합니다.',
+      copy: '역전파는 연쇄법칙으로 손실을 가중치에 대해 미분합니다. 기울기를 구하는 것과 가중치를 바꾸는 것은 다른 단계입니다.',
+      formula: 'g = ∂L/∂w = (ŷ − y)x = (1 − 4) × 2 = −6',
+      example: '기울기가 음수이므로 현재 지점에서는 w를 조금 늘리는 방향으로 손실이 줄어듭니다.',
+      note: '역전파가 끝나도 w는 아직 0.5입니다. 현재 기울기 −6을 다음 갱신 단계에서 사용합니다.'
+    },
+    {
+      label: '가중치 갱신', title: '4. Optimizer가 가중치를 갱신합니다.',
+      copy: '경사하강법은 기울기의 반대 방향으로 이동합니다. 학습률 η를 곱해 이동 크기를 정합니다.',
+      formula: 'w다음 = w − ηg = 0.5 − 0.1 × (−6) = 1.1',
+      example: '가중치가 0.6만큼 증가했습니다. 새 w=1.1로 다시 계산하면 예측은 2.2, 손실은 1.62입니다.',
+      note: '그림의 예측·손실·기울기는 갱신 전 w=0.5에서 계산한 값입니다. 갱신한 w로 다음 순전파를 시작합니다.'
+    }
+  ];
+  let phase = 1;
+  let explanationTimer = null;
+
+  function paintPhase() {
+    const item = phases[phase];
+    text('phase-indicator', `${phase} / 4 · ${item.label}`);
+    text('phase-title', item.title);
+    text('phase-copy', item.copy);
+    text('phase-formula', item.formula);
+    text('phase-example', item.example);
+    text('phase-footnote', item.note);
+    text('flow-weight', phase === 4 ? '0.5 → 1.1' : 'w = 0.5');
+    text('flow-pred', 'ŷ = 1');
+    text('flow-loss', phase >= 2 ? 'L = 4.5' : '계산 전');
+    text('flow-gradient', phase >= 3 ? 'g = −6' : '계산 전');
+    $$('.step-button').forEach(button => button.setAttribute('aria-pressed', String(+button.dataset.phase === phase)));
+    $$('[data-node]').forEach(node => node.classList.toggle('active', node.dataset.node.split(' ').includes(String(phase))));
+    $$('[data-flow]').forEach(edge => edge.classList.toggle('active', +edge.dataset.flow === phase));
+    $$('[data-code]').forEach(line => line.classList.toggle('active', +line.dataset.code === phase));
+    text('next-phase', phase === 4 ? '첫 단계 다시 보기' : '다음 단계');
+    $('play-explanation').setAttribute('aria-pressed', String(explanationTimer !== null));
+    text('play-explanation', explanationTimer === null ? '자동 설명' : '설명 일시정지');
+  }
+  function stopExplanation() {
+    if (explanationTimer !== null) clearInterval(explanationTimer);
+    explanationTimer = null;
+    paintPhase();
+  }
+  $$('.step-button').forEach(button => button.addEventListener('click', () => {
+    stopExplanation(); phase = +button.dataset.phase; paintPhase();
+  }));
+  $('next-phase').addEventListener('click', () => { stopExplanation(); phase = phase % 4 + 1; paintPhase(); });
+  $('reset-explanation').addEventListener('click', () => { stopExplanation(); phase = 1; paintPhase(); });
+  $('play-explanation').addEventListener('click', () => {
+    if (explanationTimer !== null) { stopExplanation(); return; }
+    explanationTimer = setInterval(() => { phase = phase % 4 + 1; paintPhase(); }, 3400);
+    paintPhase();
+  });
+
+  const DEFAULT = Object.freeze({x:2, y:4, w0:0.5, eta:0.1});
+  const MAX_UPDATES = 80;
+  const MAX_WEIGHT = 1e6;
+  const MAX_LOSS = 1e12;
+  let settings = {...DEFAULT};
+  let trainingTimer = null;
+  let lab;
+  function record(weight, iteration) {
+    return {iteration, weight, ...TrainingMath.evaluate(settings.x, settings.y, weight, settings.eta)};
+  }
+  function stopTraining() {
+    if (trainingTimer !== null) clearInterval(trainingTimer);
+    trainingTimer = null;
+    $('play-training').setAttribute('aria-pressed', 'false');
+    text('play-training', '자동 학습');
+  }
+  function setRunStatus(message, warning = false) {
+    text('run-status', message);
+    $('run-status').classList.toggle('warn', warning);
+  }
+  function setControls() {
+    for (const key of ['x','y','w0','eta']) {
+      $('input-' + key).value = settings[key];
+      text('value-' + key, key === 'eta' ? settings[key].toFixed(2) : format(settings[key]));
+    }
+    $$('[data-preset]').forEach(button => {
+      const match = settings.x === 2 && settings.y === 4 && settings.w0 === 0.5 && Math.abs(settings.eta - +button.dataset.preset) < 1e-10;
+      button.setAttribute('aria-pressed', String(match));
+    });
+  }
+  function resetLab(message = '가중치를 한 번 갱신해 보세요.') {
+    stopTraining();
+    lab = {weight:settings.w0, iteration:0, records:[record(settings.w0, 0)], blocked:false, reason:''};
+    setControls();
+    renderLab();
+    setRunStatus(message);
+  }
+  function advance() {
+    if (lab.blocked) return false;
+    if (lab.iteration >= MAX_UPDATES) {
+      lab.blocked = true; lab.reason = `${MAX_UPDATES}회 갱신까지 표시했습니다. 기록을 초기화해 다시 비교하세요.`;
+      return false;
+    }
+    const values = TrainingMath.evaluate(settings.x, settings.y, lab.weight, settings.eta);
+    if (!Number.isFinite(values.nextWeight) || !Number.isFinite(values.nextLoss) || Math.abs(values.nextWeight) > MAX_WEIGHT || values.nextLoss > MAX_LOSS) {
+      lab.blocked = true;
+      lab.reason = '다음 값이 계산 표시 한계(|w| 1,000,000 또는 L 10¹²)를 넘어 진행을 멈췄습니다. 마지막으로 적용한 값까지 표시합니다.';
+      return false;
+    }
+    lab.weight = values.nextWeight;
+    lab.iteration++;
+    lab.records.push(record(lab.weight, lab.iteration));
+    return true;
+  }
+  function runUpdates(count) {
+    stopTraining();
+    let actual = 0;
+    for (let i = 0; i < count; i++) { if (!advance()) break; actual++; }
+    renderLab();
+    setRunStatus(lab.blocked ? lab.reason : `${actual}회 갱신했습니다. 현재 값은 갱신한 w로 다시 계산한 결과입니다.`, lab.blocked);
+  }
+  $('step-once').addEventListener('click', () => runUpdates(1));
+  $('run-twenty').addEventListener('click', () => runUpdates(20));
+  $('reset-training').addEventListener('click', () => resetLab('현재 설정을 유지하고, 시작 가중치부터 다시 시작합니다.'));
+  $('reset-all').addEventListener('click', () => { settings = {...DEFAULT}; resetLab(); });
+  $('play-training').addEventListener('click', () => {
+    if (trainingTimer !== null) { stopTraining(); setRunStatus('자동 학습을 일시정지했습니다.'); return; }
+    if (lab.blocked) { setRunStatus(lab.reason, true); return; }
+    trainingTimer = setInterval(() => {
+      const advanced = advance();
+      renderLab();
+      if (!advanced) { stopTraining(); setRunStatus(lab.reason, true); }
+      else setRunStatus(`자동 학습 중 · ${lab.iteration}회 갱신. 일시정지하면 현재 값을 살펴볼 수 있습니다.`);
+    }, 550);
+    $('play-training').setAttribute('aria-pressed', 'true');
+    text('play-training', '학습 일시정지');
+    setRunStatus('자동 학습 중 · 약 0.55초마다 한 번 갱신합니다.');
+  });
+  for (const key of ['x','y','w0','eta']) {
+    $('input-' + key).addEventListener('input', () => {
+      settings[key] = Number($('input-' + key).value);
+      resetLab('설정이 바뀌어 시작 가중치부터 기록을 초기화했습니다.');
+    });
+  }
+  $$('[data-preset]').forEach(button => button.addEventListener('click', () => {
+    settings = {...DEFAULT, eta:+button.dataset.preset};
+    resetLab('선택한 학습률로 새 실험을 준비했습니다. 20회 학습을 눌러 비교하세요.');
+  }));
+  $('log-loss').addEventListener('change', () => drawLossChart());
+
+  function renderLab() {
+    const now = TrainingMath.evaluate(settings.x, settings.y, lab.weight, settings.eta);
+    text('iteration', lab.iteration);
+    text('current-w', format(lab.weight));
+    text('current-pred', format(now.prediction));
+    text('current-loss', format(now.loss));
+    text('current-grad', format(now.gradient));
+    text('next-calculation', `${format(lab.weight)} − ${format(settings.eta)} × (${format(now.gradient)}) = ${format(now.nextWeight)}`);
+    text('update-direction', `이동량 Δw = ${signed(now.delta)}`);
+    text('next-loss', `다음 w로 다시 계산하면: 예측 ${format(now.nextWeight * settings.x)}, 손실 ${format(now.nextLoss)}.`);
+    if (lab.iteration > 0) {
+      const before = lab.records[lab.records.length - 2];
+      text('last-update', `방금 적용한 갱신: w ${format(before.weight)} → ${format(lab.weight)}, 손실 ${format(before.loss)} → ${format(now.loss)}.`);
+    } else text('last-update', '아직 가중치를 갱신하지 않은 초기 상태입니다.');
+    const regime = TrainingMath.regime(settings.x, settings.y, settings.w0, settings.eta);
+    text('regime-title', regime.title);
+    text('regime-detail', regime.detail);
+    $('regime').className = 'regime' + (['divergence','constant_oscillation'].includes(regime.key) ? ' warn' : ['zero_input','eta0','stationary'].includes(regime.key) ? ' neutral' : '');
+    for (const id of ['step-once','run-twenty','play-training']) $(id).disabled = lab.blocked;
+    renderHistory(); drawWeightChart(now, regime); drawLossChart();
+  }
+
+  function renderHistory() {
+    const rows = lab.records.length > 7 ? [lab.records[0], ...lab.records.slice(-6)] : lab.records;
+    let html = '';
+    rows.forEach((row, index) => {
+      if (index === 1 && rows[1].iteration > 1) html += `<tr><td colspan="5" style="text-align:center;color:#596b80">중간 ${rows[1].iteration - 1}회 생략</td></tr>`;
+      html += `<tr${row.iteration === lab.iteration ? ' class="current"' : ''}><td>${row.iteration}</td><td>${safe(format(row.weight, 6))}</td><td>${safe(format(row.prediction, 6))}</td><td>${safe(format(row.loss, 6))}</td><td>${safe(format(row.gradient, 6))}</td></tr>`;
+    });
+    $('history-body').innerHTML = html;
+  }
+
+  const S = (x, y, label, attributes = '') => `<text x="${x}" y="${y}" font-family="system-ui,sans-serif" font-size="13" fill="#596b80" ${attributes}>${safe(label)}</text>`;
+  const line = (x1, y1, x2, y2, attributes = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${attributes}/>`;
+  const pointString = points => points.map(point => point.map(value => value.toFixed(2)).join(',')).join(' ');
+
+  function drawWeightChart(now, regime) {
+    const W = 480, H = 285, L = 63, R = 19, T = 22, B = 48;
+    const baseline = H - B, plotW = W - L - R, plotH = H - T - B;
+    const candidates = [settings.w0, lab.weight, now.nextWeight];
+    if (regime.optimal !== null && Number.isFinite(regime.optimal)) candidates.push(regime.optimal);
+    let lo = Math.min(...candidates), hi = Math.max(...candidates);
+    const span = Math.max(2, hi - lo), midpoint = (lo + hi) / 2;
+    lo = midpoint - span * 0.72; hi = midpoint + span * 0.72;
+    const lossAt = w => 0.5 * (w * settings.x - settings.y) ** 2;
+    const ymax = Math.max(1, lossAt(lo), lossAt(hi), now.loss, now.nextLoss) * 1.12;
+    const px = w => L + (w - lo) / (hi - lo) * plotW;
+    const py = loss => baseline - loss / ymax * plotH;
+    let content = '<title>가중치와 손실의 관계</title>';
+    for (let k = 0; k <= 4; k++) {
+      const value = ymax * k / 4, yy = py(value);
+      content += line(L, yy, W - R, yy, 'stroke="#e5ebf2"');
+      content += S(L - 9, yy + 4, format(value, 2), 'text-anchor="end"');
+      const xx = L + plotW * k / 4, weight = lo + (hi - lo) * k / 4;
+      content += line(xx, baseline, xx, baseline + 4, 'stroke="#9ca9ba"');
+      content += S(xx, baseline + 21, format(weight, 2), 'text-anchor="middle"');
+    }
+    content += line(L, T, L, baseline, 'stroke="#9ca9ba"');
+    content += line(L, baseline, W - R, baseline, 'stroke="#9ca9ba"');
+    content += S(L, 13, '손실 L');
+    content += S(W - R, H - 3, '가중치 w', 'text-anchor="end"');
+    if (regime.optimal !== null) {
+      content += line(px(regime.optimal), T, px(regime.optimal), baseline, 'stroke="#087c77" stroke-width="1.6" stroke-dasharray="5 4"');
+    }
+    const curve = [];
+    for (let i = 0; i <= 120; i++) { const w = lo + (hi - lo) * i / 120; curve.push([px(w), py(lossAt(w))]); }
+    content += `<polyline points="${pointString(curve)}" fill="none" stroke="#7c92b3" stroke-width="2.1"/>`;
+    content += line(px(lab.weight), py(now.loss), px(now.nextWeight), py(now.nextLoss), 'stroke="#b56616" stroke-width="1.5" stroke-dasharray="4 3"');
+    content += `<circle cx="${px(now.nextWeight)}" cy="${py(now.nextLoss)}" r="6.5" fill="#fff" stroke="#b56616" stroke-width="2.4"/>`;
+    content += `<circle cx="${px(lab.weight)}" cy="${py(now.loss)}" r="4.8" fill="#285db5" stroke="#fff" stroke-width="1.3"/>`;
+    if (settings.x === 0) content += S(L + plotW / 2, T + 23, 'x = 0: 모든 w에서 손실이 같습니다.', 'text-anchor="middle"');
+    $('weight-chart').innerHTML = content;
+    $('weight-chart').setAttribute('aria-label', `가중치별 손실 곡선. 현재 w ${format(lab.weight)}, 손실 ${format(now.loss)}. 다음 w ${format(now.nextWeight)}, 손실 ${format(now.nextLoss)}.`);
+  }
+
+  function drawLossChart() {
+    const W = 480, H = 285, L = 63, R = 19, T = 22, B = 48;
+    const baseline = H - B, plotW = W - L - R, plotH = H - T - B;
+    const log = $('log-loss').checked;
+    const convert = value => log ? Math.log1p(value) : value;
+    const inverse = value => log ? Math.expm1(value) : value;
+    const rawMax = Math.max(...lab.records.map(row => row.loss));
+    const ymax = (rawMax === 0 ? 1 : convert(rawMax)) * 1.15;
+    const xmax = Math.max(20, lab.iteration);
+    const px = t => L + t / xmax * plotW;
+    const py = value => baseline - convert(value) / ymax * plotH;
+    let content = '<title>갱신 횟수에 따른 손실</title>';
+    for (let k = 0; k <= 4; k++) {
+      const value = ymax * k / 4, yy = baseline - k / 4 * plotH;
+      content += line(L, yy, W - R, yy, 'stroke="#e5ebf2"');
+      content += S(L - 9, yy + 4, format(inverse(value), 2), 'text-anchor="end"');
+      const t = Math.round(xmax * k / 4), xx = px(t);
+      content += line(xx, baseline, xx, baseline + 4, 'stroke="#9ca9ba"');
+      content += S(xx, baseline + 21, t, 'text-anchor="middle"');
+    }
+    content += line(L, T, L, baseline, 'stroke="#9ca9ba"');
+    content += line(L, baseline, W - R, baseline, 'stroke="#9ca9ba"');
+    content += S(L, 13, log ? '손실 L · log(1+L) 축' : '손실 L');
+    content += S(W - R, H - 3, '갱신 횟수 t', 'text-anchor="end"');
+    const points = lab.records.map(row => [px(row.iteration), py(row.loss)]);
+    content += `<polyline points="${pointString(points)}" fill="none" stroke="#285db5" stroke-width="2.3"/>`;
+    points.forEach((p, index) => { if (points.length <= 21 || index === 0 || index === points.length - 1) content += `<circle cx="${p[0]}" cy="${p[1]}" r="${index === points.length - 1 ? 4.6 : 2.4}" fill="#285db5"/>`; });
+    $('loss-chart').innerHTML = content;
+    const current = lab.records[lab.records.length - 1];
+    $('loss-chart').setAttribute('aria-label', `초기 손실 ${format(lab.records[0].loss)}에서 ${lab.iteration}회 갱신 뒤 손실 ${format(current.loss)}. ${log ? 'log(1+L) 세로축.' : '선형 세로축.'}`);
+  }
+
+  const tabButtons = [$('tab-flow'), $('tab-lab')];
+  function activateTab(index) {
+    const wasTraining = trainingTimer !== null;
+    stopExplanation(); stopTraining();
+    if (wasTraining) setRunStatus('탭을 바꾸어 자동 학습을 일시정지했습니다.');
+    tabButtons.forEach((tab, position) => {
+      const active = position === index;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      $(tab.getAttribute('aria-controls')).hidden = !active;
+    });
+    if (index === 1) renderLab();
+  }
+  tabButtons.forEach((tab, index) => {
+    tab.addEventListener('click', () => activateTab(index));
+    tab.addEventListener('keydown', event => {
+      let target = null;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') target = 1 - index;
+      if (event.key === 'Home') target = 0;
+      if (event.key === 'End') target = 1;
+      if (target !== null) { event.preventDefault(); activateTab(target); tabButtons[target].focus(); }
+    });
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      const wasTraining = trainingTimer !== null;
+      stopExplanation(); stopTraining();
+      if (wasTraining) setRunStatus('다른 화면으로 이동하여 자동 학습을 일시정지했습니다.');
+    }
+  });
+  window.addEventListener('pagehide', () => { stopExplanation(); stopTraining(); });
+  paintPhase(); resetLab();
+})();
+
+</script>
+</body>
+</html>
