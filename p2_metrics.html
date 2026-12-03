@@ -1821,7 +1821,44 @@ html&gt;body{padding:0}&lt;/style&gt;
     #classification-metrics-reference-explainer .metric-value { font-weight:500; }
     #classification-metrics-reference-explainer .cm-chart { display:block; width:100%; overflow:visible; }
     #classification-metrics-reference-explainer .cm-chart text { fill:var(--foreground); font-family:inherit; font-size:12px; font-weight:400; }
-    #classification-metrics-reference-explainer .decision-counts { display:flex; flex-wrap:wrap; gap:8px 18px; margin:4px 0 16px; }
+    #cm-decision-grid {
+      display:grid; align-items:start; max-width:65rem; margin:6px 0 14px;
+      grid-template-columns:minmax(0,16rem) repeat(2,minmax(0,1fr));
+      grid-template-areas:&quot;matrix f1 bacc&quot; &quot;matrix f1-detail bacc-detail&quot;;
+      gap:2px clamp(12px,2.4vw,32px);
+    }
+    #cm-f1-summary { grid-area:f1; }
+    #cm-bacc-summary { grid-area:bacc; }
+    #cm-f1-detail { grid-area:f1-detail; min-width:0; }
+    #cm-bacc-detail { grid-area:bacc-detail; min-width:0; }
+    #classification-metrics-reference-explainer #cm-decision-grid .metric-header { margin:0; }
+    #cm-decision-grid .metric-header output { font-size:1.2rem; font-variant-numeric:tabular-nums; }
+    #cm-matrix { grid-area:matrix; width:100%; max-width:16rem; margin:0; table-layout:fixed; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+    @media (max-width:44rem) {
+      #cm-decision-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        grid-template-areas:&quot;matrix f1&quot; &quot;matrix bacc&quot; &quot;f1-detail bacc-detail&quot;;
+        align-items:center; gap:6px 12px;
+      }
+      #cm-f1-detail, #cm-bacc-detail { align-self:start; margin-top:4px; }
+    }
+    @media (max-width:28rem) {
+      #cm-decision-grid {
+        grid-template-columns:minmax(10.5rem,1.5fr) minmax(0,1fr);
+        grid-template-areas:&quot;matrix f1&quot; &quot;matrix bacc&quot; &quot;f1-detail f1-detail&quot; &quot;bacc-detail bacc-detail&quot;;
+      }
+    }
+    #cm-matrix caption { text-align:start; font-weight:600; margin-bottom:6px; }
+    #cm-matrix th, #cm-matrix td { padding:4px 2px; border:1px solid var(--input); text-align:center; line-height:1.25; }
+    #cm-matrix th { font-size:.8rem; word-break:keep-all; }
+    #cm-matrix td span { display:block; font-size:.73rem; word-break:keep-all; }
+    #cm-matrix td output { font-weight:650; }
+    #cm-matrix td.correct { background:color-mix(in srgb,var(--viz-series-3) 10%,transparent); }
+    #cm-matrix td.error { background:color-mix(in srgb,var(--viz-series-2) 10%,transparent); }
+    #cm-ranking text { paint-order:stroke; stroke:var(--background); stroke-width:2px; stroke-linejoin:round; }
+    #cm-threshold { --thumb-width:20px; }
+    #cm-threshold::-webkit-slider-thumb { width:var(--thumb-width); box-sizing:border-box; }
+    #cm-threshold::-moz-range-thumb { width:var(--thumb-width); box-sizing:border-box; }
     #classification-metrics-reference-explainer .counts-label { font-weight:500; }
     #classification-metrics-reference-explainer .threshold-field { display:block; margin:0 0 4px; }
     #classification-metrics-reference-explainer .threshold-label { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
@@ -1839,7 +1876,6 @@ html&gt;body{padding:0}&lt;/style&gt;
     #classification-metrics-reference-explainer .definition-formula { display:block; margin-top:6px; }
     #classification-metrics-reference-explainer .definition-name { display:block; font-weight:500; }
     #classification-metrics-reference-explainer .definition-alias { display:block; margin-top:4px; }
-    #classification-metrics-reference-explainer .definition-symbols { display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:12px; }
     @media (prefers-reduced-motion:reduce) { #classification-metrics-reference-explainer .mark-bar { transition:none; } }
   &lt;/style&gt;
   &lt;h2&gt;같은 10개 표본을 네 가지 관점으로 보기&lt;/h2&gt;
@@ -1849,12 +1885,41 @@ html&gt;body{padding:0}&lt;/style&gt;
   &lt;/div&gt;
   &lt;label class=&quot;form-label threshold-field&quot; for=&quot;cm-threshold&quot;&gt;
     &lt;span class=&quot;threshold-label&quot;&gt;&lt;span&gt;양성 판정 기준 &lt;output id=&quot;cm-threshold-value&quot; class=&quot;tabular-nums&quot;&gt;0.60&lt;/output&gt;&lt;/span&gt;&lt;span class=&quot;text-small&quot;&gt;점수가 기준 이상이면 양성 예측&lt;/span&gt;&lt;/span&gt;
-    &lt;input class=&quot;form-range&quot; id=&quot;cm-threshold&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; value=&quot;60&quot; aria-describedby=&quot;cm-threshold-description&quot;&gt;
+    &lt;input class=&quot;form-range&quot; id=&quot;cm-threshold&quot; type=&quot;range&quot; dir=&quot;rtl&quot; min=&quot;0&quot; max=&quot;1&quot; step=&quot;0.01&quot; value=&quot;0.60&quot; aria-describedby=&quot;cm-threshold-description&quot;&gt;
   &lt;/label&gt;
-  &lt;span id=&quot;cm-threshold-description&quot; class=&quot;sr-only&quot;&gt;기준을 움직이면 분류 결과와 F1, BAcc가 바뀝니다. 점수 순위가 유지되어 AP와 AUROC는 바뀌지 않습니다.&lt;/span&gt;
-  &lt;div class=&quot;rank-caption text-small&quot;&gt;&lt;span&gt;점수 높음&lt;/span&gt;&lt;span&gt;점수 낮음&lt;/span&gt;&lt;/div&gt;
+  &lt;span id=&quot;cm-threshold-description&quot; class=&quot;sr-only&quot;&gt;왼쪽은 1.00, 오른쪽은 0.00입니다. 기준을 움직이면 혼동행렬과 분류 지표가 함께 바뀝니다. 점수 순위가 유지되어 AP와 AUROC는 바뀌지 않습니다.&lt;/span&gt;
+  &lt;div class=&quot;rank-caption text-small&quot;&gt;&lt;span&gt;1.00 · 높은 점수&lt;/span&gt;&lt;span&gt;낮은 점수 · 0.00&lt;/span&gt;&lt;/div&gt;
   &lt;svg id=&quot;cm-ranking&quot; class=&quot;cm-chart&quot; role=&quot;img&quot; aria-label=&quot;점수가 높은 순서로 정렬한 표본 10개와 현재 판정 기준&quot;&gt;&lt;/svg&gt;
-  &lt;div class=&quot;decision-counts text-small&quot; id=&quot;cm-counts&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+  &lt;section id=&quot;cm-decision-grid&quot; aria-label=&quot;현재 임계값의 혼동행렬과 분류 지표&quot;&gt;
+    &lt;table id=&quot;cm-matrix&quot;&gt;
+      &lt;caption&gt;혼동행렬 · 판정 기준 &lt;output id=&quot;cm-matrix-threshold&quot;&gt;0.60&lt;/output&gt;&lt;/caption&gt;
+      &lt;thead&gt;
+        &lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;실제 분류&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;예측 양성&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;예측 음성&lt;/th&gt;&lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody&gt;
+        &lt;tr&gt;
+          &lt;th scope=&quot;row&quot;&gt;실제 양성&lt;/th&gt;
+          &lt;td class=&quot;correct&quot;&gt;TP &lt;output id=&quot;cm-tp&quot;&gt;3&lt;/output&gt;&lt;span&gt;이상 발견&lt;/span&gt;&lt;/td&gt;
+          &lt;td class=&quot;error&quot;&gt;FN &lt;output id=&quot;cm-fn&quot;&gt;1&lt;/output&gt;&lt;span&gt;이상을 놓침&lt;/span&gt;&lt;/td&gt;
+        &lt;/tr&gt;
+        &lt;tr&gt;
+          &lt;th scope=&quot;row&quot;&gt;실제 음성&lt;/th&gt;
+          &lt;td class=&quot;error&quot;&gt;FP &lt;output id=&quot;cm-fp&quot;&gt;2&lt;/output&gt;&lt;span&gt;정상을 오탐&lt;/span&gt;&lt;/td&gt;
+          &lt;td class=&quot;correct&quot;&gt;TN &lt;output id=&quot;cm-tn&quot;&gt;4&lt;/output&gt;&lt;span&gt;정상 판정&lt;/span&gt;&lt;/td&gt;
+        &lt;/tr&gt;
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+    &lt;div class=&quot;metric-header&quot; id=&quot;cm-f1-summary&quot;&gt;&lt;h3 id=&quot;cm-f1-heading&quot;&gt;F1&lt;/h3&gt;&lt;output id=&quot;cm-f1-value&quot; class=&quot;tabular-nums&quot;&gt;0.667&lt;/output&gt;&lt;/div&gt;
+    &lt;div id=&quot;cm-f1-detail&quot; aria-labelledby=&quot;cm-f1-heading&quot; role=&quot;group&quot;&gt;
+      &lt;div class=&quot;section-caption text-small&quot;&gt;정밀도와 재현율의 조화평균&lt;/div&gt;
+      &lt;svg id=&quot;cm-f1&quot; class=&quot;cm-chart&quot; role=&quot;img&quot; aria-label=&quot;현재 분류의 정밀도와 재현율&quot;&gt;&lt;/svg&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;metric-header&quot; id=&quot;cm-bacc-summary&quot;&gt;&lt;h3 id=&quot;cm-bacc-heading&quot;&gt;BAcc&lt;/h3&gt;&lt;output id=&quot;cm-bacc-value&quot; class=&quot;tabular-nums&quot;&gt;0.708&lt;/output&gt;&lt;/div&gt;
+    &lt;div id=&quot;cm-bacc-detail&quot; aria-labelledby=&quot;cm-bacc-heading&quot; role=&quot;group&quot;&gt;
+      &lt;div class=&quot;section-caption text-small&quot;&gt;양성·음성 정답률을 반반 반영&lt;/div&gt;
+      &lt;svg id=&quot;cm-bacc&quot; class=&quot;cm-chart&quot; role=&quot;img&quot; aria-label=&quot;현재 분류의 민감도와 특이도&quot;&gt;&lt;/svg&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
   &lt;hr&gt;
   &lt;h3 class=&quot;group-title&quot;&gt;전체 점수 순위 평가&lt;/h3&gt;
   &lt;div class=&quot;viz-grid&quot; id=&quot;cm-ranking-grid&quot;&gt;
@@ -1873,20 +1938,6 @@ html&gt;body{padding:0}&lt;/style&gt;
         &lt;span&gt;&lt;i class=&quot;roc-chance-key&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;무작위 기준선&lt;/span&gt;
       &lt;/div&gt;
       &lt;div id=&quot;cm-roc-state&quot; class=&quot;text-small tabular-nums&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
-    &lt;/section&gt;
-  &lt;/div&gt;
-  &lt;hr&gt;
-  &lt;h3 class=&quot;group-title&quot;&gt;현재 판정 기준에서의 분류 평가&lt;/h3&gt;
-  &lt;div class=&quot;viz-grid&quot; id=&quot;cm-decision-grid&quot;&gt;
-    &lt;section class=&quot;metric-section&quot; aria-labelledby=&quot;cm-f1-heading&quot;&gt;
-      &lt;div class=&quot;metric-header&quot;&gt;&lt;h3 id=&quot;cm-f1-heading&quot;&gt;F1&lt;/h3&gt;&lt;output id=&quot;cm-f1-value&quot; class=&quot;tabular-nums&quot;&gt;0.667&lt;/output&gt;&lt;/div&gt;
-      &lt;div class=&quot;section-caption text-small&quot;&gt;정밀도와 재현율의 조화평균&lt;/div&gt;
-      &lt;svg id=&quot;cm-f1&quot; class=&quot;cm-chart&quot; role=&quot;img&quot; aria-label=&quot;현재 분류의 정밀도와 재현율&quot;&gt;&lt;/svg&gt;
-    &lt;/section&gt;
-    &lt;section class=&quot;metric-section&quot; aria-labelledby=&quot;cm-bacc-heading&quot;&gt;
-      &lt;div class=&quot;metric-header&quot;&gt;&lt;h3 id=&quot;cm-bacc-heading&quot;&gt;BAcc&lt;/h3&gt;&lt;output id=&quot;cm-bacc-value&quot; class=&quot;tabular-nums&quot;&gt;0.708&lt;/output&gt;&lt;/div&gt;
-      &lt;div class=&quot;section-caption text-small&quot;&gt;양성·음성 정답률을 반반 반영&lt;/div&gt;
-      &lt;svg id=&quot;cm-bacc&quot; class=&quot;cm-chart&quot; role=&quot;img&quot; aria-label=&quot;현재 분류의 민감도와 특이도&quot;&gt;&lt;/svg&gt;
     &lt;/section&gt;
   &lt;/div&gt;
   &lt;hr&gt;
@@ -1920,12 +1971,6 @@ html&gt;body{padding:0}&lt;/style&gt;
           &lt;/tr&gt;
         &lt;/tbody&gt;
       &lt;/table&gt;
-    &lt;/div&gt;
-    &lt;div class=&quot;definition-symbols text-small&quot; aria-label=&quot;혼동행렬 기호의 뜻&quot;&gt;
-      &lt;span&gt;&lt;span class=&quot;counts-label&quot;&gt;TP:&lt;/span&gt; 실제 이상을 이상으로 맞힘&lt;/span&gt;
-      &lt;span&gt;&lt;span class=&quot;counts-label&quot;&gt;FP:&lt;/span&gt; 실제 정상을 이상으로 판단함 · 오탐&lt;/span&gt;
-      &lt;span&gt;&lt;span class=&quot;counts-label&quot;&gt;FN:&lt;/span&gt; 실제 이상을 정상으로 판단함 · 놓침&lt;/span&gt;
-      &lt;span&gt;&lt;span class=&quot;counts-label&quot;&gt;TN:&lt;/span&gt; 실제 정상을 정상으로 맞힘&lt;/span&gt;
     &lt;/div&gt;
     &lt;p class=&quot;text-small&quot;&gt;ROC의 가로축은 FPR, 세로축은 TPR입니다. 정밀도는 양성 예측을 기준으로 계산하며, 양성으로 예측한 표본이 하나도 없으면 분모가 0이 되어 정의되지 않습니다.&lt;/p&gt;
   &lt;/section&gt;
@@ -1989,26 +2034,30 @@ html&gt;body{padding:0}&lt;/style&gt;
     return {tp,fp,fn,tn,precision,recall,specificity,f1:2*tp/(2*tp+fp+fn),bacc:(recall+specificity)/2};
   };
   function drawRanking(threshold,m) {
-    const {svg,width:w} = init(&#x27;cm-ranking&#x27;,132,&#x27;같은 점수 순위에서 판정 기준만 이동&#x27;);
-    const pad=3, step=(w-pad*2)/samples.length;
-    const count=m.tp+m.fp, cut=pad+step*count;
-    if(count) make(svg,&#x27;rect&#x27;,{x:pad,y:21,width:step*count,height:76,rx:3,fill:&#x27;var(--foreground)&#x27;,&#x27;fill-opacity&#x27;:0.035});
-    samples.forEach((d,i) =&gt; {
-      const x=pad+step*(i+0.5), result=d.score&gt;=threshold?(d.positive?&#x27;TP&#x27;:&#x27;FP&#x27;):(d.positive?&#x27;FN&#x27;:&#x27;TN&#x27;);
-      txt(svg,x,13,`${i+1}`,&#x27;middle&#x27;);
-      mark(svg,x,41,d.positive,Math.min(25,step-5));
-      txt(svg,x,70,d.score.toFixed(2),&#x27;middle&#x27;);
-      txt(svg,x,91,result,&#x27;middle&#x27;);
+    const svg = select(&#x27;cm-ranking&#x27;);
+    const width = svg.getBoundingClientRect().width;
+    const stagger = width &lt; 480;
+    const height = stagger ? 196 : 128;
+    init(&#x27;cm-ranking&#x27;,height,&#x27;왼쪽부터 높은 점수 순서. 세로선은 현재 판정 기준입니다.&#x27;);
+    // Match the range thumb&#x27;s centre at both ends of its travel.
+    const inset = parseFloat(getComputedStyle(select(&#x27;cm-threshold&#x27;)).getPropertyValue(&#x27;--thumb-width&#x27;)) / 2;
+    const scoreX = score =&gt; inset + (1-score)*(width-2*inset);
+    const cut = scoreX(threshold), count = m.tp+m.fp;
+    const plotEnd = height-32;
+    if (threshold &lt; 1) {
+      make(svg,&#x27;rect&#x27;,{x:inset,y:2,width:cut-inset,height:plotEnd-2,fill:&#x27;var(--foreground)&#x27;,&#x27;fill-opacity&#x27;:0.04});
+    }
+    make(svg,&#x27;line&#x27;,{x1:cut,x2:cut,y1:1,y2:plotEnd,stroke:&#x27;var(--foreground)&#x27;,&#x27;stroke-width&#x27;:1.5,&#x27;stroke-dasharray&#x27;:&#x27;4 3&#x27;});
+    ranked.forEach((d,i) =&gt; {
+      const x = scoreX(d.score), y = stagger &amp;&amp; i%2 ? 74 : 0;
+      const result = d.score&gt;=threshold ? (d.positive?&#x27;TP&#x27;:&#x27;FP&#x27;) : (d.positive?&#x27;FN&#x27;:&#x27;TN&#x27;);
+      txt(svg,x,y+13,String(i+1),&#x27;middle&#x27;);
+      mark(svg,x,y+35,d.positive,22);
+      txt(svg,x,y+62,d.score.toFixed(2),&#x27;middle&#x27;);
+      txt(svg,x,y+82,result,&#x27;middle&#x27;);
     });
-    make(svg,&#x27;line&#x27;,{x1:cut,y1:20,x2:cut,y2:99,stroke:&#x27;var(--foreground)&#x27;,&#x27;stroke-width&#x27;:1.5});
-    txt(svg,pad,120,`양성 예측 ${count}개`);
-    txt(svg,w-pad,120,`음성 예측 ${10-count}개`,&#x27;end&#x27;);
-    select(&#x27;cm-counts&#x27;).replaceChildren();
-    [[&#x27;TP&#x27;,m.tp,&#x27;이상 발견&#x27;],[&#x27;FP&#x27;,m.fp,&#x27;정상을 오탐&#x27;],[&#x27;FN&#x27;,m.fn,&#x27;이상을 놓침&#x27;],[&#x27;TN&#x27;,m.tn,&#x27;정상 통과&#x27;]].forEach(([code,count,label]) =&gt; {
-      const span=document.createElement(&#x27;span&#x27;);
-      const strong=document.createElement(&#x27;span&#x27;);strong.className=&#x27;counts-label tabular-nums&#x27;;strong.textContent=`${code} ${count}`;
-      span.append(strong,` · ${label}`);select(&#x27;cm-counts&#x27;).append(span);
-    });
+    txt(svg,inset,height-9,`양성 예측 ${count}개`);
+    txt(svg,width-inset,height-9,`음성 예측 ${ranked.length-count}개`,&#x27;end&#x27;);
   }
   function drawBars(id,rows,height,desc) {
     const {svg,width:w} = init(id,height,desc);
@@ -2025,7 +2074,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   }
   function drawAP() {
     let hits=0;const rows=[];
-    samples.forEach((d,i) =&gt; {
+    ranked.forEach((d,i) =&gt; {
       if(d.positive){hits++;rows.push({label:`${i+1}위까지 · 양성 ${hits} / 전체 ${i+1}`,value:hits/(i+1)});}
     });
     select(&#x27;cm-ap-value&#x27;).textContent=(rows.reduce((a,r)=&gt;a+r.value,0)/rows.length).toFixed(3);
@@ -2073,18 +2122,21 @@ html&gt;body{padding:0}&lt;/style&gt;
     drawBars(&#x27;cm-f1&#x27;,[
       {label:&#x27;정밀도&#x27;,value:m.precision,detail:m.precision===null?&#x27;양성 예측 없음 · 정의되지 않음&#x27;:`양성 예측 ${m.tp+m.fp}개 중 정답 ${m.tp}개`},
       {label:&#x27;재현율&#x27;,value:m.recall,detail:`실제 양성 4개 중 발견 ${m.tp}개`}
-    ],148,&#x27;정밀도와 재현율을 조화평균한 F1&#x27;);
+    ],116,&#x27;정밀도와 재현율을 조화평균한 F1&#x27;);
     drawBars(&#x27;cm-bacc&#x27;,[
       {label:&#x27;양성 정답률 · 민감도&#x27;,value:m.recall,detail:`실제 양성 4개 중 정답 ${m.tp}개`},
       {label:&#x27;음성 정답률 · 특이도&#x27;,value:m.specificity,detail:`실제 음성 6개 중 정답 ${m.tn}개`,color:&#x27;var(--viz-series-2)&#x27;}
-    ],148,&#x27;양성 정답률과 음성 정답률을 산술평균한 BAcc&#x27;);
+    ],116,&#x27;양성 정답률과 음성 정답률을 산술평균한 BAcc&#x27;);
   }
   function update(announce=false) {
     const sideBySide=root.getBoundingClientRect().width&gt;=620;
     select(&#x27;cm-ranking-grid&#x27;).classList.toggle(&#x27;viz-grid&#x27;,sideBySide);
-    select(&#x27;cm-decision-grid&#x27;).classList.toggle(&#x27;viz-grid&#x27;,sideBySide);
-    const threshold=Number(select(&#x27;cm-threshold&#x27;).value)/100,m=getMetrics(threshold);
+    const threshold=select(&#x27;cm-threshold&#x27;).valueAsNumber,m=getMetrics(threshold);
     select(&#x27;cm-threshold-value&#x27;).textContent=threshold.toFixed(2);
+    select(&#x27;cm-matrix-threshold&#x27;).textContent=threshold.toFixed(2);
+    for (const outcome of [&#x27;tp&#x27;,&#x27;fn&#x27;,&#x27;fp&#x27;,&#x27;tn&#x27;]) {
+      select(&#x27;cm-&#x27;+outcome).textContent=m[outcome];
+    }
     drawRanking(threshold,m);drawAP();drawROC(threshold,m);drawDecision(m);
     const calculation=(numerator,other,value) =&gt; {
       const relation=Number.isInteger(value*100)?&#x27;=&#x27;:&#x27;≈&#x27;;
